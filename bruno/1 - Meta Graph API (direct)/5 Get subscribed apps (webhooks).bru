@@ -1,0 +1,22 @@
+meta {
+  name: 5 Get subscribed apps (webhooks)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{graphUrl}}/{{wabaId}}/subscribed_apps
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("at least one app is subscribed to the WABA webhooks", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.length).to.be.greaterThan(0);
+  });
+}

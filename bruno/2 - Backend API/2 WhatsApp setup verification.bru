@@ -1,0 +1,23 @@
+meta {
+  name: 2 WhatsApp setup verification
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{backendUrl}}/api/health/whatsapp
+  body: none
+  auth: none
+}
+
+headers {
+  x-api-key: {{apiKey}}
+}
+
+tests {
+  test("no setup check fails", function () {
+    expect(res.getStatus()).to.equal(200);
+    const failed = res.getBody().checks.filter((c) => c.status === "fail");
+    expect(failed.length, JSON.stringify(failed)).to.equal(0);
+  });
+}

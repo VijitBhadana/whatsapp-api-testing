@@ -1,0 +1,50 @@
+meta {
+  name: 4 Send hello_world template
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{graphUrl}}/{{phoneNumberId}}/messages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "messaging_product": "whatsapp",
+    "recipient_type": "individual",
+    "to": "{{recipient}}",
+    "type": "template",
+    "template": {
+      "name": "hello_world",
+      "language": { "code": "en_US" }
+    }
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("lastWamid", res.getBody().messages[0].id);
+  }
+}
+
+docs {
+  Sends the pre-approved hello_world template straight to the Cloud API.
+  The response contains the wamid. Delivery is confirmed asynchronously by
+  statuses webhooks (sent, delivered, read).
+}
+
+tests {
+  test("message accepted by the Cloud API", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.messaging_product).to.equal("whatsapp");
+    expect(body.messages[0].id).to.match(/^wamid\./);
+    expect(body.contacts[0].wa_id).to.be.a("string");
+  });
+}

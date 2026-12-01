@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "WhatsApp Cloud API Integration",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

@@ -1,0 +1,37 @@
+meta {
+  name: 4 Send template via backend
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{backendUrl}}/api/messages/template
+  body: json
+  auth: none
+}
+
+headers {
+  x-api-key: {{apiKey}}
+}
+
+body:json {
+  {
+    "to": "{{recipient}}",
+    "templateName": "hello_world",
+    "languageCode": "en_US"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201 && res.getBody().message) {
+    bru.setVar("lastMessageId", res.getBody().message.id);
+  }
+}
+
+tests {
+  test("accepted by the Cloud API and stored", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().apiResponse.messages[0].id).to.match(/^wamid\./);
+    expect(res.getBody().message.status).to.be.oneOf(["QUEUED", "SENT", "DELIVERED", "READ"]);
+  });
+}

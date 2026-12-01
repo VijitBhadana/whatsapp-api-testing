@@ -1,0 +1,22 @@
+meta {
+  name: 7 Conversations
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{backendUrl}}/api/conversations
+  body: none
+  auth: none
+}
+
+headers {
+  x-api-key: {{apiKey}}
+}
+
+tests {
+  test("returns conversations", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.be.an("array");
+  });
+}

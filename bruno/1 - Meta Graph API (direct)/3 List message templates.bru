@@ -1,0 +1,24 @@
+meta {
+  name: 3 List message templates
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{graphUrl}}/{{wabaId}}/message_templates?fields=name,status,language,category&limit=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("hello_world template is approved", function () {
+    expect(res.getStatus()).to.equal(200);
+    const hello = res.getBody().data.find((t) => t.name === "hello_world");
+    expect(hello).to.not.equal(undefined);
+    expect(hello.status).to.equal("APPROVED");
+  });
+}

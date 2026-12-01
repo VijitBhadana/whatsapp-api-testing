@@ -1,0 +1,24 @@
+# OPTIONAL local PostgreSQL, an alternative to Supabase for local development.
+#   docker compose up -d
+# then in backend/.env:
+#   DATABASE_URL="postgresql://whatsapp:whatsapp@localhost:54329/whatsapp"
+#   DIRECT_URL="postgresql://whatsapp:whatsapp@localhost:54329/whatsapp"
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: whatsapp-api-postgres
+    environment:
+      POSTGRES_USER: whatsapp
+      POSTGRES_PASSWORD: whatsapp
+      POSTGRES_DB: whatsapp
+    ports:
+      - '54329:5432'
+    volumes:
+      - whatsapp-pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U whatsapp']
+      interval: 5s
+      retries: 10
+
+volumes:
+  whatsapp-pg-data:

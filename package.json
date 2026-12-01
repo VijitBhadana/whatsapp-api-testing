@@ -1,0 +1,21 @@
+{
+  "name": "whatsapp-cloud-api-integration",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WhatsApp Business Platform (Cloud API) integration: NestJS backend + Next.js dashboard",
+  "license": "MIT",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently -n backend,frontend -c green,cyan \"npm run start:dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "build": "npm run build --prefix backend && npm run build --prefix frontend",
+    "test": "npm run test:all --prefix backend",
+    "db:migrate": "npm run prisma:migrate --prefix backend",
+    "verify:setup": "npm run verify:setup --prefix backend",
+    "verify:send": "npm run verify:send --prefix backend",
+    "waba:subscribe": "npm run waba:subscribe --prefix backend",
+    "tunnel": "cloudflared tunnel --url http://localhost:4000"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

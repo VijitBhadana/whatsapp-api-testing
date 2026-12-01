@@ -1,0 +1,111 @@
+// Prisma schema for the WhatsApp Cloud API integration.
+// Database: PostgreSQL (hosted on Supabase, or local Postgres via docker-compose).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Supabase "Transaction pooler" URL (port 6543, ?pgbouncer=true) used at runtime.
+  url       = env("DATABASE_URL")
+  // Supabase "Session pooler" / direct URL (port 5432) used by `prisma migrate`.
+  directUrl = env("DIRECT_URL")
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+/// Lifecycle of a message as reported by the Cloud API.
+/// QUEUED    = accepted by POST /messages (we have a wamid, no webhook yet)
+/// SENT / DELIVERED / READ / FAILED = values from `statuses` webhooks
+/// RECEIVED  = inbound message received via webhook
+enum MessageStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+  RECEIVED
+}
+
+/// A WhatsApp user we have exchanged messages with (keyed by WhatsApp ID).
+model Contact {
+  id            String    @id @default(uuid()) @db.Uuid
+  waId          String    @unique @map("wa_id")
+  profileName   String?   @map("profile_name")
+  /// Last time this user messaged us. Used to compute the 24h customer service window.
+  lastInboundAt DateTime? @map("last_inbound_at")
+  lastMessageAt DateTime? @map("last_message_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  messages      Message[]
+
+  @@index([lastMessageAt])
+  @@map("contacts")
+}
+
+model Message {
+  id              String           @id @default(uuid()) @db.Uuid
+  /// WhatsApp message id (wamid.*). Null only for outbound attempts rejected by the API.
+  wamid           String?          @unique
+  contactId       String           @map("contact_id") @db.Uuid
+  contact         Contact          @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  direction       MessageDirection
+  /// text | template | image | audio | video | document | sticker | location | contacts | interactive | button | reaction | ...
+  type            String
+  /// Human readable summary of the message content.
+  body            String?          @db.Text
+  /// Raw message object (inbound) or request payload (outbound).
+  payload         Json?
+  status          MessageStatus
+  errorCode       Int?             @map("error_code")
+  errorTitle      String?          @map("error_title")
+  errorDetails    String?          @map("error_details") @db.Text
+  /// wamid of the message this one replies to (context.id).
+  contextWamid    String?          @map("context_wamid")
+  /// Time reported by WhatsApp (inbound) or time we sent it (outbound).
+  timestamp       DateTime
+  statusUpdatedAt DateTime?        @map("status_updated_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  @@index([contactId, timestamp])
+  @@map("messages")
+}
+
+/// Every `statuses[]` webhook entry we receive (sent / delivered / read / failed).
+/// Stored independently of `messages` so that statuses arriving before the
+/// outbound row is written (a real race) are never lost.
+model MessageStatusEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  wamid        String
+  status       String
+  recipientId  String   @map("recipient_id")
+  timestamp    DateTime
+  errors       Json?
+  conversation Json?
+  pricing      Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@unique([wamid, status])
+  @@index([wamid])
+  @@map("message_status_events")
+}
+
+/// Raw audit log of every webhook delivery that passed signature verification.
+model WebhookEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  object      String
+  field       String?
+  payload     Json
+  processed   Boolean   @default(false)
+  error       String?   @db.Text
+  receivedAt  DateTime  @default(now()) @map("received_at")
+  processedAt DateTime? @map("processed_at")
+
+  @@index([receivedAt])
+  @@map("webhook_events")
+}

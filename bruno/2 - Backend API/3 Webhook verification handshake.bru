@@ -1,0 +1,23 @@
+meta {
+  name: 3 Webhook verification handshake
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{backendUrl}}/api/webhook?hub.mode=subscribe&hub.verify_token={{verifyToken}}&hub.challenge=1158201444
+  body: none
+  auth: none
+}
+
+docs {
+  Reproduces the GET request Meta sends when you click "Verify and save"
+  under WhatsApp > Configuration > Webhook.
+}
+
+tests {
+  test("challenge is echoed back", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(String(res.getBody())).to.equal("1158201444");
+  });
+}

@@ -1,0 +1,29 @@
+meta {
+  name: 6 Message status history
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{backendUrl}}/api/messages/{{lastMessageId}}
+  body: none
+  auth: none
+}
+
+headers {
+  x-api-key: {{apiKey}}
+}
+
+docs {
+  Run a few seconds after "4 Send template via backend". statusHistory holds
+  the sent / delivered / read webhooks Meta sent for that message, which
+  confirms delivery.
+}
+
+tests {
+  test("delivery confirmed by webhook", function () {
+    expect(res.getStatus()).to.equal(200);
+    const statuses = res.getBody().statusHistory.map((s) => s.status);
+    expect(statuses).to.include("delivered");
+  });
+}

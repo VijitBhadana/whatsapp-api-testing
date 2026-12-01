@@ -1,0 +1,28 @@
+meta {
+  name: 1 Get phone number
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{graphUrl}}/{{phoneNumberId}}?fields=id,display_phone_number,verified_name,quality_rating,code_verification_status
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  Calls the Meta Graph API directly (no backend involved) to prove that the
+  access token and the Phone number ID are valid.
+}
+
+tests {
+  test("token and phone number id are valid", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.equal(bru.getEnvVar("phoneNumberId"));
+    expect(res.getBody().display_phone_number).to.be.a("string");
+  });
+}

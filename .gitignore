@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.next/
+coverage/
+*.log
+*.tsbuildinfo
+
+# Secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+
+# Personal to-do notes (not part of the submission)
+mydowork.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

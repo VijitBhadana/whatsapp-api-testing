@@ -1,0 +1,22 @@
+meta {
+  name: 2 Get WhatsApp Business Account
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{graphUrl}}/{{wabaId}}?fields=id,name,currency,timezone_id,message_template_namespace
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+tests {
+  test("WABA is reachable with this token", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.equal(bru.getEnvVar("wabaId"));
+  });
+}

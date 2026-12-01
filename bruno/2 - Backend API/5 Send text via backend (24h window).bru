@@ -1,0 +1,35 @@
+meta {
+  name: 5 Send text via backend (24h window)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{backendUrl}}/api/messages/text
+  body: json
+  auth: none
+}
+
+headers {
+  x-api-key: {{apiKey}}
+}
+
+body:json {
+  {
+    "to": "{{recipient}}",
+    "body": "Hello from the NestJS backend via the WhatsApp Cloud API"
+  }
+}
+
+docs {
+  Free-form messages only work within 24 hours of the recipient's last
+  message. Reply to the hello_world template from your phone first,
+  otherwise Meta returns error 131047.
+}
+
+tests {
+  test("text message accepted", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().apiResponse.messages[0].id).to.match(/^wamid\./);
+  });
+}
